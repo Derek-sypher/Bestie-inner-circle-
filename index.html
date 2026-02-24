@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My inner circle | Derek chinku Signature</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg: #0b0e14;
+            --accent: #00f2fe;
+            --neon-glow: rgba(0, 242, 254, 0.7);
+            --heart-red: #ff2d55;
+            --heart-glow: rgba(255, 45, 85, 0.6);
+            --glass: rgba(255, 255, 255, 0.05);
+            --text: #ffffff;
+            --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body {
+            margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: var(--bg); font-family: 'Inter', sans-serif; overflow: hidden; color: var(--text);
+        }
+
+        /* 📈 EXACT VIDEO EKG ANIMATION */
+        .monitor-frame {
+            position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+            width: 85%; height: 110px; background: rgba(0,0,0,0.8);
+            border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+            z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        .monitor-grid {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(0, 242, 254, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 242, 254, 0.05) 1px, transparent 1px);
+            background-size: 15px 15px;
+        }
+        .ekg-svg { width: 100%; height: 100%; fill: none; stroke-width: 4; stroke-linecap: round; }
+        
+        .pulse-line { 
+            stroke: var(--accent); 
+            filter: drop-shadow(0 0 10px var(--accent)); 
+            stroke-dasharray: 1000; 
+            stroke-dashoffset: 1000; 
+            transition: stroke 0.5s, filter 0.5s;
+        }
+
+        /* Animation Triggered via JS Classes */
+        .animating .pulse-line { animation: sweep 2.5s linear infinite; }
+        .heart-mode .pulse-line { 
+            stroke: var(--heart-red); 
+            filter: drop-shadow(0 0 15px var(--heart-red)); 
+            animation: sweep 1.2s linear infinite;
+        }
+
+        @keyframes sweep { to { stroke-dashoffset: 0; } }
+
+        /* ✨ SIGNATURE GLOW BUTTONS */
+        button {
+            background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid rgba(255,255,255,0.2);
+            padding: 18px 40px; border-radius: 50px; font-weight: 700; cursor: pointer;
+            width: 100%; text-transform: uppercase; letter-spacing: 2px;
+            transition: 0.3s var(--spring); backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            background: var(--accent); color: #000;
+            box-shadow: 0 0 20px var(--neon-glow), 0 0 40px var(--neon-glow);
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        /* 📱 APP CONTAINER */
+        .app-shell {
+            width: 380px; height: 780px; background: rgba(255,255,255,0.03); 
+            backdrop-filter: blur(30px); border-radius: 60px; position: relative;
+            z-index: 10; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.5);
+        }
+
+        .slider { display: flex; width: 300%; height: 100%; transition: transform 0.8s cubic-bezier(0.85, 0, 0.15, 1); }
+        .screen { width: 33.333%; height: 100%; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 90px; }
+
+        /* 🎙️ VOICE MODULE */
+        .voice-card {
+            background: rgba(255,255,255,0.05); padding: 20px; border-radius: 30px; 
+            display: flex; align-items: center; gap: 15px; width: 100%; margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .play-trigger { 
+            width: 50px; height: 50px; background: var(--accent); border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center; cursor: pointer; color: #000;
+            transition: 0.3s; font-size: 20px; box-shadow: 0 0 15px var(--neon-glow);
+        }
+        .visualizer { flex: 1; height: 35px; display: flex; align-items: center; gap: 4px; }
+        .bar { width: 4px; height: 6px; background: var(--accent); border-radius: 10px; opacity: 0.3; }
+        .playing .bar { animation: dance 0.6s infinite ease-in-out; opacity: 1; }
+        @keyframes dance { 0%, 100% { height: 6px; } 50% { height: 30px; } }
+
+        /* 📸 GALLERY GRID */
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; }
+        .img-wrap { 
+            aspect-ratio: 1; border-radius: 20px; overflow: hidden; border: 2px solid rgba(255,255,255,0.2); 
+            cursor: pointer; transition: 0.4s var(--spring);
+        }
+        .img-wrap:hover { transform: scale(1.05) translateY(-5px); border-color: var(--accent); }
+        .img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* TYPING BOX */
+        .msg-box { height: 170px; width: 100%; padding: 10px; overflow-y: auto; scrollbar-width: none; text-align: center; }
+        #typewriter { font-size: 16px; line-height: 1.8; opacity: 0.9; }
+
+        .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 1000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(20px); }
+        .lightbox img { max-width: 90%; max-height: 80%; border-radius: 20px; border: 2px solid var(--accent); }
+    </style>
+</head>
+<body>
+
+<div class="lightbox" id="viewer" onclick="this.style.display='none'"><img src="" id="fullImg"></div>
+
+<audio id="bgMusic" loop src="music.mp3"></audio>
+<audio id="voiceNote" src="voicemail.mp3"></audio>
+
+<div class="app-shell" id="app">
+    
+    <div class="monitor-frame" id="monitor">
+        <div class="monitor-grid"></div>
+        <svg class="ekg-svg" viewBox="0 0 300 110">
+            <path id="normWave" class="pulse-line" d="M0,55 L90,55 L105,20 L120,90 L135,55 L300,55" />
+            
+            <path id="heartWave" class="pulse-line" style="display:none;" 
+                  d="M0,55 L60,55 L75,20 L90,90 L105,55 L125,55 C140,15 170,15 185,55 C200,15 230,15 245,55 L300,55" />
+        </svg>
+    </div>
+
+    <div class="slider active-0" id="mainSlider">
+        
+        <div class="screen">
+            <div style="font-size: 100px; margin-bottom: 20px; filter: drop-shadow(0 0 20px var(--accent));">🔐</div>
+            <h1 style="margin:0; font-size: 2.5em; letter-spacing: -2px;">Bestie Vault</h1>
+            <p style="opacity:0.4; margin-bottom: 40px; font-weight: 700; letter-spacing: 2px;">ENCRYPTED ACCESS</p>
+            <button onclick="nav(1)">Decrypt Vault</button>
+        </div>
+
+        <div class="screen">
+            <div class="voice-card" id="voiceUI">
+                <div class="play-trigger" onclick="runAudio()">▶</div>
+                <div class="visualizer" id="viz"></div>
+            </div>
+            <div class="msg-box">
+                <p id="typewriter"></p>
+            </div>
+            <button onclick="nav(2)">Enter Memories</button>
+        </div>
+
+        <div class="screen">
+            <h2 style="margin:0 0 25px 0; align-self: flex-start; font-size: 1.8em; letter-spacing: -1px;">Secure Gallery</h2>
+            <div class="grid">
+                <div class="img-wrap" onclick="zoom('pic1.jpg')"><img src="pic1.jpg"></div>
+                <div class="img-wrap" onclick="zoom('pic2.jpg')"><img src="pic2.jpg"></div>
+                <div class="img-wrap" onclick="zoom('pic3.jpg')"><img src="pic3.jpg"></div>
+                <div class="img-wrap" onclick="zoom('pic4.jpg')"><img src="pic4.jpg"></div>
+            </div>
+            <button style="margin-top:40px; background:rgba(255,255,255,0.05); color:white;" onclick="nav(1)">Go Back</button>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+<script>
+    const voiceNote = document.getElementById('voiceNote');
+    const bgMusic = document.getElementById('bgMusic');
+    const monitor = document.getElementById('monitor');
+    const typeArea = document.getElementById('typewriter');
+    const msg = "Welcome to the inner circle. To my day ones: You guys aren't just friends,I was scrolling through my phone and literally got lost in all our pics together 📸✨… like, how did we get so many epic memories?! 😎💫 Remember that day outside the church where we ended up taking pictures📸 with different poses but the idea was to get into serious mode and having the best time ever 🤣💛? And omg, the adventure we had in town when we were going to buy gifts🎁💐😂…Honestly, I don’t even know what I’d do without you 🥹💖. Every snap, every goofy face, every adventure just reminds me how lucky I am to have besties like you 🌈💫. We’ve made so many memories already, and I’m lowkey so excited for all the ones we haven’t even had yet 😎💛 . This vault holds our history. Stay loked! ⚡🔥";
+
+    // Setup Visualizer
+    const viz = document.getElementById('viz');
+    for(let i=0; i<18; i++) {
+        let b = document.createElement('div');
+        b.className = 'bar';
+        viz.appendChild(b);
+    }
+
+    function runAudio() {
+        const btn = document.querySelector('.play-trigger');
+        if (voiceNote.paused) {
+            voiceNote.play();
+            bgMusic.volume = 0.1;
+            monitor.classList.add('animating');
+            document.getElementById('voiceUI').classList.add('playing');
+            btn.innerText = "||";
+        } else {
+            stopAudio();
+        }
+    }
+
+    function stopAudio() {
+        voiceNote.pause(); voiceNote.currentTime = 0;
+        bgMusic.volume = 1.0;
+        if(!monitor.classList.contains('heart-mode')) monitor.classList.remove('animating');
+        document.getElementById('voiceUI').classList.remove('playing');
+        document.querySelector('.play-trigger').innerText = "▶";
+    }
+
+    function nav(idx) {
+        document.getElementById('mainSlider').style.transform = `translateX(-${idx * 33.333}%)`;
+        
+        // EKG STATE ENGINE (Video Reference Logic)
+        if(idx === 2) {
+            monitor.classList.add('animating', 'heart-mode');
+            document.getElementById('normWave').style.display = 'none';
+            document.getElementById('heartWave').style.display = 'block';
+        } else {
+            monitor.classList.remove('heart-mode');
+            document.getElementById('normWave').style.display = 'block';
+            document.getElementById('heartWave').style.display = 'none';
+            if(idx === 0 || (idx === 1 && voiceNote.paused)) monitor.classList.remove('animating');
+        }
+
+        if(idx === 1) {
+            bgMusic.play().catch(()=>{});
+            startType();
+        }
+    }
+
+    function startType() {
+        typeArea.innerHTML = "";
+        let i = 0;
+        if(window.typer) clearInterval(window.typer);
+        window.typer = setInterval(() => {
+            typeArea.innerHTML += msg.charAt(i);
+            i++;
+            if(i >= msg.length) {
+                clearInterval(window.typer);
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.8 }, colors: ['#00f2fe', '#ffffff'] });
+            }
+            document.querySelector('.msg-box').scrollTop = document.querySelector('.msg-box').scrollHeight;
+        }, 40);
+    }
+
+    function zoom(src) {
+        document.getElementById('fullImg').src = src;
+        document.getElementById('viewer').style.display = 'flex';
+    }
+
+    // Modern 3D Gyro
+    document.addEventListener('mousemove', (e) => {
+        const x = (window.innerWidth / 2 - e.pageX) / 50;
+        const y = (window.innerHeight / 2 - e.pageY) / 50;
+        document.getElementById('app').style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+</script>
+
+</body>
+</html>
